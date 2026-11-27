@@ -166,8 +166,13 @@ export const SETTING_COPY: Record<string, SettingCopy> = {
     unit: 'hours',
     group: 'rides',
     risk: 'low',
+    // ADMIN_SETTINGS.md §4: too small and a legitimately early pickup cannot be
+    // started — at 0 no pickup can start before the test itself. Pay no longer
+    // reads Start→Stop (it is frozen at claim), so a large window only distorts
+    // the reported hours.
+    mustBePositive: true,
     warning:
-      'Pay is measured from Start to Stop. A large window lets a ride be started long before the test and inflates the hours you pay for.',
+      'Too small and instructors cannot start an early pickup. Too large and rides can be started a day early, which distorts the reported ride hours (pay is unaffected).',
     missingConsequence: 'Falls back to a 6-hour window.',
   },
   ride_transfer_cutoff_hours: {
@@ -639,12 +644,21 @@ export function describeInPractice(
       const full = values.refund_full_hours;
       const pct = values.refund_partial_percentage;
       const band = full === null ? 'the full-refund cutoff' : `${full} h`;
+      // At 0% the partial band pays nothing and the server refuses the request,
+      // so this row no longer moves any money — say so rather than "0% back".
+      if (pct === 0) {
+        return `Inactive while the late-cancellation refund is 0% — anything inside ${band} gets nothing.`;
+      }
       const rate = pct === null ? 'the partial rate' : `${pct}%`;
       return `Cancel between ${value} h and ${band} before the test: ${rate} back. Inside ${plural(value, 'hour')}: nothing.`;
     }
 
     case 'refund_partial_percentage':
       if (value === null) return null;
+      if (value === 0) {
+        const full = values.refund_full_hours;
+        return `Late cancellations get nothing — a request inside ${full === null ? 'the full-refund cutoff' : plural(full, 'hour')} is refused.`;
+      }
       return `A late cancellation returns ${value}% — ${money((20000 * value) / 100)} on a $200.00 booking.`;
 
     case 'failure_coupon_percentage':

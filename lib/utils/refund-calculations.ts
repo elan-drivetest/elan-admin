@@ -60,8 +60,18 @@ export function hoursBeforeTest(testDate: string | Date, at: string | Date): num
   return (test.getTime() - moment.getTime()) / (1000 * 60 * 60);
 }
 
-/** The live ladder as one sentence, for the refund screens. */
+/**
+ * The live ladder as one sentence, for the refund screens.
+ *
+ * At `partialPercentage === 0` the middle band pays nothing and the server
+ * rejects a request there outright (`refundPercentage === 0` → 400), so the
+ * real cutoff is `fullHours`. ToS §13 is exactly that two-band shape — say it
+ * that way instead of advertising a "0% from 24 h" band.
+ */
 export function describeRefundLadder(policy: RefundPolicyConfig): string {
+  if (policy.partialPercentage <= 0) {
+    return `Full refund ${policy.fullHours} h or more before the test, nothing inside ${policy.fullHours} h.`;
+  }
   return `Full refund ${policy.fullHours} h or more before the test, ${policy.partialPercentage}% from ${policy.partialHours} h, nothing inside ${policy.partialHours} h.`;
 }
 
