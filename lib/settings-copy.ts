@@ -307,6 +307,14 @@ export function instructorBaseAmount(rateCents: number): number {
 export const DERIVED_SETTING_KEYS = ['instructor_base_price'];
 
 /**
+ * Operational rows the screen must neither show nor edit.
+ * `review_demo_user_ids` lists the Play-review demo instructors, which skip the
+ * payout check and start window and settle with no transfer — editing it from
+ * here could turn those exemptions on for a real instructor. Owned by Forge.
+ */
+export const HIDDEN_SETTING_KEYS = ['review_demo_user_ids'];
+
+/**
  * The full catalogue, grouped for scanning. The screen renders every key whether
  * or not the server returns it — the seeder only fills an empty table, so a key
  * added later is simply absent, and an absent key is exactly what an admin needs

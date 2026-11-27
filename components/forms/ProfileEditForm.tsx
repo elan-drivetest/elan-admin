@@ -35,7 +35,7 @@ export default function ProfileEditForm({ user, onSuccess, onCancel }: ProfileEd
   const {
     register,
     handleSubmit,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty, dirtyFields },
   } = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
@@ -49,7 +49,12 @@ export default function ProfileEditForm({ user, onSuccess, onCancel }: ProfileEd
 
   const onSubmit: SubmitHandler<ProfileFormData> = async (data) => {
     try {
-      await updateProfile(data);
+      // `photo_url` is pre-filled from the API, which now returns a 1-hour
+      // signed URL. Echoing it back unchanged would store an expiring link, so
+      // only send it when the admin actually edited it. (The backend also
+      // strips signatures on write — this is belt-and-braces.)
+      const { photo_url, ...rest } = data;
+      await updateProfile(dirtyFields.photo_url ? { ...rest, photo_url } : rest);
       onSuccess();
     } catch (error) {
       // Error is handled by auth context

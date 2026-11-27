@@ -24,6 +24,7 @@ import { isPricingCriticalSetting, resolvePickupPricing } from '@/lib/pricing-co
 import { calculatePickupPrice } from '@/lib/utils/booking-calculations';
 import {
   DERIVED_SETTING_KEYS,
+  HIDDEN_SETTING_KEYS,
   SETTING_GROUPS,
   SETTING_ORDER,
   describeInPractice,
@@ -119,12 +120,16 @@ export default function PricingAndPayoutsPage() {
    * A derived key is excluded deliberately: `instructor_base_price` is computed
    * from `instructor_rate` and published read-only, so a row carrying that key is
    * an orphan nothing reads — offering it as a field would let an admin "set" a
-   * number that does nothing (ADMIN_SETTINGS.md §3.2).
+   * number that does nothing (ADMIN_SETTINGS.md §3.2). Hidden keys are
+   * operational rows another team owns (see HIDDEN_SETTING_KEYS).
    */
   const extraRows = useMemo(
     () =>
       rows.filter(
-        (row) => !SETTING_ORDER.includes(row.key) && !DERIVED_SETTING_KEYS.includes(row.key),
+        (row) =>
+          !SETTING_ORDER.includes(row.key) &&
+          !DERIVED_SETTING_KEYS.includes(row.key) &&
+          !HIDDEN_SETTING_KEYS.includes(row.key),
       ),
     [rows],
   );
